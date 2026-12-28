@@ -102,13 +102,16 @@ export default function App() {
 
   const handleVendorUpdate = async (vendorId, patch, successMsg) => {
     setSavingId(vendorId);
-    const { error: uError } = await supabase
+    const { data, error: uError } = await supabase
       .from('vendor_items')
-      .update({ ...patch, updated_at: new Date().toISOString() })
-      .eq('id', vendorId);
+      .update(patch)
+      .eq('id', vendorId)
+      .select();
 
     if (uError) {
-      showToast(`Trial write blocked by RLS: ${uError.message}`);
+      showToast(`Save failed: ${uError.message}`);
+    } else if (!data || data.length === 0) {
+      showToast('Save failed: no row was updated. Check the RLS update policy.');
     } else {
       setVendorItems((prev) =>
         prev.map((item) => (item.id === vendorId ? { ...item, ...patch } : item))
@@ -228,7 +231,8 @@ export default function App() {
                       {pendingCount + revisionCount} vendors
                     </p>
                     <p className="text-xs text-stone-500 mt-0.5">
-                      {pendingCount} pending • {revisionCount} revisions
+                      {pendingCount} pending • {revisionCount}{' '}
+                      {revisionCount === 1 ? 'revision' : 'revisions'}
                     </p>
                   </div>
                   <div className="rounded-xl bg-white/90 border border-emerald-200 p-4">
@@ -392,7 +396,7 @@ export default function App() {
                             {isPlanner ? (
                               <div className="space-y-2">
                                 <label className="block text-xs font-medium text-slate-600">
-                                  Planner Notes (internal scope)
+                                  Notes for the couple
                                 </label>
                                 <textarea
                                   rows={2}
@@ -419,19 +423,22 @@ export default function App() {
                                   >
                                     Save Note
                                   </button>
-                                  {v.status === 'draft' && (
+                                  {['draft', 'revision_requested'].includes(v.status) && (
                                     <button
                                       disabled={busy}
                                       onClick={() =>
                                         handleVendorUpdate(
                                           v.id,
-                                          { status: 'pending_approval' },
+                                          {
+                                            status: 'pending_approval',
+                                            planner_notes: draft.planner_notes,
+                                          },
                                           'Sent to couple for approval'
                                         )
                                       }
                                       className="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-100 text-amber-900 hover:bg-amber-200 disabled:opacity-50"
                                     >
-                                      Send for Approval
+                                      {v.status === 'draft' ? 'Send for Approval' : 'Resubmit'}
                                     </button>
                                   )}
                                 </div>
