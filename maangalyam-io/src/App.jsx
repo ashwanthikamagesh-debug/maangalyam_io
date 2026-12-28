@@ -48,6 +48,8 @@ export default function App() {
 
       if (weddingData) {
         setWedding(weddingData);
+        const { data: { user } } = await supabase.auth.getUser();
+setRole(weddingData.planner_id === user.id ? 'planner' : 'couple');
 
         const { data: eventsData, error: eError } = await supabase
           .from('events')
