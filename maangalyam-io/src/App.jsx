@@ -151,7 +151,8 @@ setRole(weddingData.planner_id === user.id ? 'planner' : 'couple');
 
   return (
     <div className={`min-h-screen text-stone-900 ${isPlanner ? 'bg-slate-50' : 'bg-rose-50/30'}`}>
-      <Navbar role={role} setRole={setRole} />
+      <Navbar role={role} setRole={() => {}} />
+
 
       {toast && (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4">
