@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import { supabase } from './lib/supabaseClient';
+import { AddQuoteForm, QuoteActions } from './VendorTools';
 
 const STATUS_STYLES = {
   approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -445,6 +446,11 @@ setRole(weddingData.planner_id === user.id ? 'planner' : 'couple');
                                     </button>
                                   )}
                                 </div>
+                                <QuoteActions
+  quote={v}
+  onChanged={(row) => setVendorItems((prev) => prev.map((i) => (i.id === row.id ? row : i)))}
+  onDeleted={(row) => setVendorItems((prev) => prev.filter((i) => i.id !== row.id))}
+/>
                                 {v.couple_feedback && (
                                   <p className="text-[11px] text-stone-500">
                                     Couple said: “{v.couple_feedback}”
@@ -513,6 +519,12 @@ setRole(weddingData.planner_id === user.id ? 'planner' : 'couple');
                       })}
                     </div>
                   )}
+                  {isPlanner && (
+  <AddQuoteForm
+    eventId={ev.id}
+    onAdded={(row) => setVendorItems((prev) => [...prev, row])}
+  />
+)}
                 </section>
               );
             })}
