@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import { supabase } from './lib/supabaseClient';
 import { AddQuoteForm, QuoteActions } from './VendorTools';
+import CeremonyForm from './CeremonyForm';
 
 const STATUS_STYLES = {
   approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -149,6 +150,12 @@ setRole(weddingData.planner_id === user.id ? 'planner' : 'couple');
     selectedEventId === 'all' ? events : events.filter((ev) => ev.id === selectedEventId);
 
   const isPlanner = role === 'planner';
+  const saveEvent = (row) =>
+  setEvents((prev) =>
+    [...prev.filter((e) => e.id !== row.id), row].sort((a, b) =>
+      String(a.event_date).localeCompare(String(b.event_date))
+    )
+  );
 
   return (
     <div className={`min-h-screen text-stone-900 ${isPlanner ? 'bg-slate-50' : 'bg-rose-50/30'}`}>
@@ -354,6 +361,7 @@ setRole(weddingData.planner_id === user.id ? 'planner' : 'couple');
                       </p>
                     </div>
                   </div>
+                  {isPlanner && <CeremonyForm event={ev} onSaved={saveEvent} />}
 
                   {eventVendors.length === 0 ? (
                     <p className="text-sm text-stone-400">
@@ -530,6 +538,7 @@ setRole(weddingData.planner_id === user.id ? 'planner' : 'couple');
             })}
           </div>
         )}
+        {isPlanner && wedding && <CeremonyForm weddingId={wedding.id} onSaved={saveEvent} />}
       </main>
     </div>
   );
