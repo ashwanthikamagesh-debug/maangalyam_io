@@ -3,6 +3,9 @@ import Navbar from './components/Navbar';
 import { supabase } from './lib/supabaseClient';
 import { AddQuoteForm, QuoteActions } from './VendorTools';
 import CeremonyForm from './CeremonyForm';
+import CreateWedding from './CreateWedding';
+import InvitePlanner from './InvitePlanner';
+
 
 const STATUS_STYLES = {
   approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -19,7 +22,7 @@ const STATUS_LABELS = {
 };
 
 export default function App() {
-  const [role, setRole] = useState('planner');
+  const [role, setRole] = useState('couple');
   const [wedding, setWedding] = useState(null);
   const [events, setEvents] = useState([]);
   const [vendorItems, setVendorItems] = useState([]);
@@ -36,6 +39,7 @@ export default function App() {
       setLoading(true);
       setError(null);
 
+      await supabase.rpc('claim_invite');
       const { data: weddingData, error: wError } = await supabase
         .from('weddings')
         .select('*')
@@ -198,13 +202,16 @@ setRole(weddingData.planner_id === user.id ? 'planner' : 'couple');
           ) : error ? (
             <p className="text-red-600 text-sm">Supabase error: {error}</p>
           ) : !wedding ? (
-            <p className="text-stone-500">No wedding found yet. Run the seed SQL in Supabase!</p>
+           <CreateWedding />
           ) : (
             <>
               <h2 className="text-2xl font-bold text-stone-900">{wedding.title}</h2>
               <p className="text-stone-500 mt-1">
                 {wedding.venue_name} • {wedding.city} • {events.length} ceremonies • {vendorItems.length} vendor quotes
               </p>
+              {!isPlanner && !wedding.planner_id && (
+  <InvitePlanner invited={wedding.invited_planner_email} />
+)}
 
               {isPlanner ? (
                 <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
